@@ -4,8 +4,10 @@
     "module": "commonjs",
     "rootDir": "./src",
     "outDir": "dist",
+    "sourceMap": true,
+    "inlineSources": true,
     "strict": false,
-    "esModuleInterop": true,
+    "esModuleInterop": true
   },
   "include": ["src/**/*"]
 }

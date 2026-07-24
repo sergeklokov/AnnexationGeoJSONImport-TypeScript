@@ -8,10 +8,10 @@ const geojsonPath = "./Cities and Towns/Cities_and_Towns.geojson";
 
 async function run() {
     const text = fs.readFileSync(geojsonPath, "utf8");
-    const geo = JSON.parse(text);
+    const geoJsonData = JSON.parse(text);
 
     console.log("Connecting...");
-    const pool = await sql.connect({
+    const connectionPool = await sql.connect({
         server: "localhost", // "localhost\\SQLEXPRESS"
         database: "Phones",
         driver: "ODBC Driver 18 for SQL Server",
@@ -23,8 +23,12 @@ async function run() {
     });
     console.log("Connected.");
 
-    await pool.query(`
-        IF OBJECT_ID('dbo.cityandtownannexations', 'U') IS NULL
+    await connectionPool.query(`
+        IF OBJECT_ID('dbo.cityandtownannexations', 'U') IS NOT NULL
+        BEGIN
+            TRUNCATE TABLE dbo.cityandtownannexations;
+        END
+        ELSE
         BEGIN
             CREATE TABLE dbo.cityandtownannexations(
                 objectid int IDENTITY(1,1) NOT NULL PRIMARY KEY,
@@ -59,16 +63,19 @@ async function run() {
         END
     `);
 
-    for (const f of geo.features) {
-        const wkt = wkx.Geometry.parseGeoJSON(f.geometry).toWkt();
-        const p = f.properties;
+    // Loop over each GeoJSON feature and insert it into SQL Server as a spatial geometry row.
+    for (const feature of geoJsonData.features) {
+        // WKT (Well-Known Text) is a text representation of the geometry that SQL Server can parse.
+        // Examples of WKT: POINT (33.3079 -111.8413), POLYGON ((0 0, 10 0, 10 10, 0 10, 0 0))
+        const wkt = wkx.Geometry.parseGeoJSON(feature.geometry).toWkt();
+        const properties = feature.properties;
 
-        await pool.request()
+        await connectionPool.request()
             .input("wkt", sql.VarChar, wkt)
             .query(`
                 INSERT INTO dbo.cityandtownannexations
                 (SHAPE, ord, juris)
-                VALUES (geometry::STGeomFromText(@wkt, 4326), '${p.Ord}', '${p.Juris}')
+                VALUES (geometry::STGeomFromText(@wkt, 4326), '${properties.Ord}', '${properties.Juris}')
             `);
     }
 
