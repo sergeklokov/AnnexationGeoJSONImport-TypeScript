@@ -4,12 +4,8 @@ This project is a TypeScript application that imports GeoJSON data into Microsof
 
 ![Source JSON](./geojson.png)
 
+
 ![Destination SQL table](./selects.png)
-
-![SQL Configuration](./SQL%20Server%20Configuration%20Manager.png)
-
-![Existing drivers](./existing%20drivers.png)
-
 
 ## Installation and build steps
 
@@ -37,13 +33,17 @@ npm install mssql wkx
 PS C:\Repos\AnnexationGeoJSONImport-TypeScript> npm install msnodesqlv8
 
 7. Install ODBC Driver for SQL Server
+![Existing drivers](./existing%20drivers.png)
 
 8. Open SQL Server Configuration Manager
 >SQLServerManager17.msc
 Go to: SQL Server Network Configuration → Protocols for MSSQLSERVER → TCP/IP Enabled
 Restart SQL Service after it.
 
-Working SQL connection settings used by this project:
+![SQL Configuration](./SQL%20Server%20Configuration%20Manager.png)
+
+
+9. Working SQL connection settings used by this project:
 
 ```ts
 const pool = await sql.connect({
