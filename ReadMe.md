@@ -2,6 +2,15 @@
 
 This project is a TypeScript application that imports GeoJSON data into Microsoft SQL Server. It reads the provided `.geojson` file, converts each feature geometry into WKT, and inserts the resulting spatial data into a SQL Server table.
 
+![Source JSON](./geojson.png)
+
+![Destination SQL table](./selects.png)
+
+![SQL Configuration](./SQL%20Server%20Configuration%20Manager.png)
+
+![Existing drivers](./existing%20drivers.png)
+
+
 ## Installation and build steps
 
 1. Check Node.js
